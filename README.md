@@ -41,3 +41,15 @@ erDiagram
     ORDENS_SERVICO ||--o{ OS_PECAS : utiliza
     PECAS ||--o{ OS_PECAS : referencia
     ORDENS_SERVICO ||--o{ PAGAMENTOS_OS : recebe
+```
+
+---
+
+## 🤝 Conecte-se Comigo
+
+<p align="center">
+  <img src="https://github.com/HigorCamposGit.png" width="100px" style="border-radius: 50%;" alt="Foto de Higor de Campos" /><br />
+  <b>Projeto atualizado por:</b> <a href="https://github.com/HigorCamposGit">Higor de Campos</a>
+</p>
+
+---
