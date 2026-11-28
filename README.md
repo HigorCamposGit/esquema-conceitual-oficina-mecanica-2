@@ -1,24 +1,34 @@
 # Projeto Lógico de Banco de Dados 2 — Oficina Mecânica
 
-Implementação do projeto lógico e físico de um banco de dados relacional em **MySQL** para o cenário de uma **Oficina Mecânica**, a partir do mapeamento de entidades, relacionamentos e regras de negócio (clientes PF/PJ, veículos, equipes, mecânicos, ordens de serviço, catálogo de serviços, peças e pagamentos).
+DEsafio :  **Construa um Projeto Lógico de Banco de Dados do Zero 2** do Curso **Formação SQL Database Specialist**. Implementação completa do projeto lógico e físico de um banco de dados relacional em **MySQL** para o gerenciamento operacional e financeiro de uma **Oficina Mecânica**, desenvolvido como desafio prático de modelagem e implementação SQL.
 
-## Estrutura do Projeto
+---
 
-- `schema.sql`: criação do banco de dados `oficina_mecanica`, tabelas, chaves primárias (`PK`), chaves estrangeiras (`FK`) e restrições (`UNIQUE`, `CHECK`, `ENUM`).
-- `insert.sql`: população inicial com dados de teste cobrindo clientes PF e PJ, múltiplos veículos, equipes e mecânicos, serviços, peças, ordens de serviço em diferentes status e pagamentos (incluindo pagamento dividido).
-- `queries.sql`: consultas SQL com perguntas de negócio, filtros (`WHERE`), atributos derivados, ordenação (`ORDER BY`), agrupamentos com filtro (`GROUP BY` + `HAVING`) e junções (`JOIN`).
-- `README.md`: documentação do modelo lógico e guia de execução.
+## Objetivo e Regras de Negócio
 
-## Mapeamento ER → Relacional
+O sistema modela o fluxo completo de atendimento automotivo desde o cadastro do cliente até a quitação da Ordem de Serviço (OS):
 
-- **Clientes e Veículos (`1:N`)**: um cliente (`PF` ou `PJ`) pode possuir um ou mais veículos; cada veículo pertence a um único cliente (`veiculos.id_cliente` → `clientes.id_cliente`).
-- **Equipes e Mecânicos (`1:N`)**: cada mecânico é alocado a uma equipe (`mecanicos.id_equipe` → `equipes.id_equipe`).
-- **Veículos, Equipes e Ordens de Serviço (`1:N`)**: cada ordem de serviço (`ordens_servico`) é aberta para um veículo e atribuída a uma equipe responsável.
-- **Ordens de Serviço ↔ Serviços (`N:M`)**: resolvida pela tabela associativa `os_servicos`, registrando horas aplicadas e valor unitário cobrado.
-- **Ordens de Serviço ↔ Peças (`N:M`)**: resolvida pela tabela associativa `os_pecas`, registrando quantidade utilizada e preço unitário cobrado.
-- **Ordens de Serviço e Pagamentos (`1:N`)**: permite registrar um ou mais lançamentos/formas de pagamento por ordem de serviço em `pagamentos_os`.
+- **Clientes e Veículos:** Suporte a clientes Pessoa Física (`PF`) e Pessoa Jurídica (`PJ`), permitindo que um mesmo cliente (como empresas de frota) cadastre múltiplos veículos.
+- **Equipes e Mecânicos:** Mecânicos organizados por equipes especializadas (`Motor e Injeção`, `Suspensão e Freios`, `Elétrica e Ar-Condicionado`), cada qual responsável pela execução de suas Ordens de Serviço.
+- **Ordem de Serviço (OS):** Controla ciclo de vida (`Em Avaliacao`, `Aguardando Autorizacao`, `Em Execucao`, `Concluida`, `Cancelada`), registro de autorização explícita do cliente, valores adicionais e composição de custos.
+- **Composição de Custos:** O valor final de uma OS é composto pela soma da mão de obra (`os_servicos`), das peças substituídas (`os_pecas`) e de eventuais custos adicionais registrados na ordem.
+- **Pagamentos:** Permite o registro de uma ou mais formas de pagamento por OS (`PIX`, `Cartao Credito`, `Cartao Debito`, `Dinheiro`, `Boleto`), suportando pagamentos divididos.
 
-## Diagrama Lógico (Mermaid)
+---
+
+## Mapeamento ER → Modelo Relacional
+
+A conversão do esquema conceitual para o modelo relacional seguiu as regras formais de mapeamento:
+
+- **Relacionamentos `1:N`:** Mapeados por propagação de chave estrangeira (`clientes` → `veiculos`, `equipes` → `mecanicos`, `veiculos` → `ordens_servico`, `equipes` → `ordens_servico` e `ordens_servico` → `pagamentos_os`).
+- **Relacionamentos `N:M`:** Transformados em tabelas associativas com chave primária composta e atributos próprios do relacionamento:
+  - `os_servicos` (`id_os`, `id_servico`), armazenando `quantidade_horas` e `valor_unitario_cobrado`.
+  - `os_pecas` (`id_os`, `id_peca`), armazenando `quantidade_peca` e `preco_unitario_cobrado`.
+- **Integridade de Dados:** Aplicação de restrições `UNIQUE` (documentos, placas, matrículas e números de OS), `CHECK` (valores não negativos, estoque, ano de fabricação e coerência entre datas) e políticas referenciais `ON UPDATE CASCADE` / `ON DELETE RESTRICT` ou `CASCADE`.
+
+---
+
+## Diagrama Entidade-Relacionamento (Modelo Lógico)
 
 ```mermaid
 erDiagram
