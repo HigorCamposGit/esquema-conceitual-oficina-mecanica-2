@@ -1,4 +1,4 @@
-# Projeto Lógico de Banco de Dados — Oficina Mecânica
+# Projeto Lógico de Banco de Dados 2 — Oficina Mecânica
 
 Implementação do projeto lógico e físico de um banco de dados relacional em **MySQL** para o cenário de uma **Oficina Mecânica**, a partir do mapeamento de entidades, relacionamentos e regras de negócio (clientes PF/PJ, veículos, equipes, mecânicos, ordens de serviço, catálogo de serviços, peças e pagamentos).
 
